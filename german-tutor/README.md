@@ -13,15 +13,26 @@ explanation, and asks the next question.
 - **Phrasebook** – every native phrase you meet is collected with an example.
 - Repeat / slower playback, Space bar push-to-talk, typing as a fallback, export/import of progress.
 
-## How to run
-1. Open `index.html` in **Google Chrome** (double-click it, or serve it: `python3 -m http.server` and open
-   http://localhost:8000). Serving it from localhost means Chrome remembers the microphone permission.
-2. Click **⚙️ Settings** and paste an Anthropic API key (console.anthropic.com → API Keys).
-3. Choose **Find my level**, press the red 🎤 (or Space), speak, press again to send.
+## Use it
+Open **https://khanty531.github.io/ML/** in Google Chrome. No sign-in and no API key needed.
+
+1. Pick **Find my level**, press the red microphone (or Space), speak German, press it again to send.
+2. The first time, Chrome downloads its built-in AI model (a few GB, once). Progress shows in the chat.
+3. Allow the microphone when Chrome asks.
+
+## Which AI answers
+- **Free (default): Chrome's built-in AI** (Gemini Nano, via the Prompt API). It runs on your own computer,
+  so it costs nothing and your answers stay on your machine. It needs Chrome 148 or newer on Windows 10/11,
+  macOS 13+, Linux or a Chromebook Plus, about 22 GB of free disk space, and either a GPU with more than
+  4 GB of memory or 16 GB of RAM. It does not work on phones yet.
+- **Claude (optional): best corrections.** In Settings, choose Claude and paste an Anthropic API key
+  (console.anthropic.com → API Keys). The key is stored only in this browser and sent only to api.anthropic.com.
+  Each turn is one API call (roughly 2–3k input tokens); Haiku is the cheapest model.
+
+The small on-device model is good for conversation practice but misses more grammar mistakes than Claude.
 
 ## How it works
 - Speech in: Chrome's Web Speech API (`de-DE`). Chrome sends the audio to Google for recognition, so you need to be online.
 - Speech out: the browser's German voice ("Google Deutsch" in Chrome sounds best).
-- Brain: Claude via the Anthropic Messages API, called directly from the browser. The key, your level,
-  mistakes and phrases are stored only in this browser's localStorage.
-- Costs: each turn is one API call (roughly 2–3k input tokens). Haiku is the cheapest option in Settings.
+- Your level, mistakes and phrases are stored only in this browser's localStorage. Settings has backup and restore.
+- To run it locally: `python3 -m http.server` in this folder and open http://localhost:8000.

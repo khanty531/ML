@@ -3,159 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprechtrainer – German speaking tutor</title>
+<title>Sprechtrainer – speak German with a tutor</title>
+<meta name="description" content="Free spoken German tutor in your browser. Speak into the microphone, hear natural replies, get corrections in simple English. Placement test A1–C2, role-plays, native phrases and a mistake log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f6f4ef; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70;
-    --line: #e3e0d8; --accent: #c8102e; --accent-soft: #fbe9ec; --gold: #f2b705;
-    --ok: #1d7a46; --ok-soft: #e6f4ec; --warn: #9a5b00; --warn-soft: #fff3dc;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
-  .flag { width: 28px; height: 20px; border-radius: 3px; background: linear-gradient(#000 0 33%, #dd0000 33% 66%, #ffce00 66%); flex: none; }
-  header h1 { font-size: 18px; margin: 0; }
-  header .spacer { flex: 1; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
-  .pill b { color: var(--accent); }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 14px; }
-  button:hover { border-color: #c9c5bb; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  button.ghost { background: transparent; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  select, input[type=text], input[type=password], textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
-  main { display: grid; grid-template-columns: 260px 1fr; gap: 20px; max-width: 1200px; margin: 20px auto; padding: 0 20px; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } section.stage { position: static; height: 80vh; } }
-  nav.modes { display: flex; flex-direction: column; gap: 8px; }
-  nav.modes h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 4px 2px; }
-  .mode { text-align: left; display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
-  .mode .ico { font-size: 20px; width: 26px; text-align: center; }
-  .mode small { display: block; color: var(--muted); font-size: 12.5px; }
-  .mode.active { border-color: var(--accent); background: var(--accent-soft); }
-  section.stage { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; height: calc(100vh - 106px); min-height: 480px; position: sticky; top: 86px; }
-  .stage-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .stage-head h2 { margin: 0; font-size: 17px; }
-  .stage-head .spacer { flex: 1; }
-  #chat { flex: 1; min-height: 0; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-  .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; }
-  .msg.tutor { background: var(--bg); align-self: flex-start; border-top-left-radius: 4px; }
-  .msg.me { background: #1d1d1f; color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
-  .msg .who { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-  .msg.me .who { color: #b9b9be; }
-  .msg .q { margin-top: 8px; font-weight: 600; }
-  .msg .tools { margin-top: 6px; display: flex; gap: 6px; }
-  .msg .tools button { padding: 2px 8px; font-size: 13px; border-radius: 8px; }
-  .card { align-self: stretch; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
-  .card h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
-  .card.fix { background: var(--warn-soft); border-color: #f0d9a8; }
-  .card.fix h4 { color: var(--warn); }
-  .card.good { background: var(--ok-soft); border-color: #bfe3cd; }
-  .card.good h4 { color: var(--ok); }
-  .card.phrase { background: #eef3fd; border-color: #c9d8f5; }
-  .card.phrase h4 { color: #2c55a8; }
-  .fixrow { padding: 6px 0; border-top: 1px dashed #ecd9b0; }
-  .fixrow:first-of-type { border-top: 0; }
-  .strike { text-decoration: line-through; color: #a04040; }
-  .right { color: var(--ok); font-weight: 600; }
-  .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--muted); margin-left: 4px; }
-  .composer { border-top: 1px solid var(--line); padding: 14px 18px; display: flex; gap: 12px; align-items: flex-end; }
-  .composer textarea { resize: none; min-height: 48px; max-height: 140px; }
-  #micBtn { width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 26px; background: var(--accent); color: #fff; border: 0; box-shadow: 0 4px 14px rgba(200,16,46,.3); }
-  #micBtn.listening { animation: pulse 1.2s infinite; background: #8e0b20; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,16,46,.55); } 70% { box-shadow: 0 0 0 16px rgba(200,16,46,0); } 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0); } }
-  .status { font-size: 13px; color: var(--muted); padding: 0 18px 10px; min-height: 22px; }
-  .status.err { color: #b00020; }
-  .welcome { margin: auto; text-align: center; color: var(--muted); max-width: 520px; padding: 40px 10px; }
-  .welcome h3 { color: var(--ink); font-size: 22px; margin-bottom: 6px; }
-  dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(640px, 94vw); }
-  dialog::backdrop { background: rgba(0,0,0,.35); }
-  .dlg-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
-  .dlg-head h3 { margin: 0; flex: 1; }
-  .dlg-body { padding: 16px 18px; max-height: 70vh; overflow-y: auto; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; }
-  .field .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .row { display: flex; gap: 10px; align-items: center; }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .count { font-weight: 700; color: var(--accent); }
-  .empty { color: var(--muted); text-align: center; padding: 24px; }
-  .levels { display: flex; gap: 6px; flex-wrap: wrap; }
-  .levels button { padding: 6px 12px; }
-  .levels button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .banner { margin: 0 18px 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #f2c3cc; font-size: 15px; }
-  .typing { display: inline-flex; gap: 4px; }
-  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #aaa; animation: blink 1.2s infinite; }
-  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
-  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-  kbd { font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f2ee, #111214);
+  --panel: light-dark(#ffffff, #1b1c1f);
+  --soft: light-dark(#f0ede7, #24262a);
+  --ink: light-dark(#17181a, #ecebe8);
+  --muted: light-dark(#66656a, #a3a2a6);
+  --line: light-dark(#e2ded6, #2f3136);
+  --red: #d0021b; --red-deep: light-dark(#a50016, #ff4d5e);
+  --gold: #ffce00;
+  --redsoft: light-dark(#fdecee, #3a1a1e);
+  --ok: light-dark(#17703f, #6fd69b); --oksoft: light-dark(#e7f5ec, #17291f);
+  --warn: light-dark(#8a5300, #f3bf62); --warnsoft: light-dark(#fff4dd, #2d2414);
+  --info: light-dark(#244f9e, #8fb2ff); --infosoft: light-dark(#ebf1fd, #18223a);
+  --r: 16px;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+h1, h2, h3 { font-family: "Barlow Semi Condensed", Inter, system-ui, sans-serif; letter-spacing: .01em; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 9px 14px; min-height: 40px; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+button.flat { background: transparent; border-color: transparent; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+select, input[type=password], textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); width: 100%; font-size: 16px; }
+.top { background: #141416; color: #fff; }
+.top .bar { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stripe { height: 5px; background: linear-gradient(90deg, #000 0 33.3%, var(--red) 33.3% 66.6%, var(--gold) 66.6%); }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand h1 { margin: 0; font-size: 28px; line-height: 1; }
+.brand span { color: #b9b8bd; font-size: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #26272b; font-size: 14px; color: #dedde2; }
+.chip b { color: var(--gold); font-weight: 600; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #777; }
+.chip.ready .dot { background: #3ddc84; } .chip.busy .dot { background: var(--gold); } .chip.bad .dot { background: #ff5a5a; }
+.top button { background: #26272b; border-color: #26272b; color: #fff; }
+.top button:hover { border-color: #55565c; }
+.count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
+.count:empty { display: none; }
+main { max-width: 1240px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; }
+nav.modes { display: flex; flex-direction: column; gap: 6px; }
+nav.modes h2 { font-size: 15px; color: var(--muted); margin: 14px 6px 2px; font-weight: 600; }
+nav.modes h2:first-child { margin-top: 0; }
+.mode { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; }
+.mode .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); font-size: 18px; }
+.mode b { display: block; font-weight: 600; font-size: 15px; }
+.mode small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.mode.active { border-color: var(--red); background: var(--redsoft); }
+.mode.active .ic { background: var(--red); }
+section.stage { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; height: calc(100vh - 120px); min-height: 520px; position: sticky; top: 16px; overflow: hidden; }
+.head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.head h2 { margin: 0 auto 0 4px; font-size: 22px; }
+.head button { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+#chat { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+.msg { max-width: min(640px, 86%); padding: 12px 16px; border-radius: 18px; }
+.msg .who { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+.msg.tutor { background: var(--soft); align-self: flex-start; border-top-left-radius: 6px; }
+.msg.tutor .say { font-size: 17px; }
+.msg.tutor .q { margin-top: 8px; font-size: 18px; font-weight: 600; }
+.msg.me { background: var(--ink); color: var(--bg); align-self: flex-end; border-top-right-radius: 6px; }
+.msg.me .who { color: inherit; opacity: .6; }
+.msg .tools { margin-top: 8px; display: flex; gap: 6px; }
+.msg .tools button { padding: 3px 10px; min-height: 30px; font-size: 13px; border-radius: 999px; background: var(--panel); }
+.card { border-radius: 14px; padding: 12px 16px; font-size: 15px; border: 1px solid transparent; max-width: 760px; }
+.card h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.card.fix { background: var(--warnsoft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.card.fix h4 { color: var(--warn); }
+.card.good { background: var(--oksoft); } .card.good h4 { color: var(--ok); }
+.card.note { background: var(--infosoft); } .card.note h4 { color: var(--info); }
+.fixrow { padding: 8px 0; border-top: 1px dashed color-mix(in srgb, var(--warn) 30%, transparent); }
+.fixrow:first-of-type { border-top: 0; padding-top: 2px; }
+.strike { text-decoration: line-through; text-decoration-color: var(--red); color: var(--muted); }
+.right { color: var(--ok); font-weight: 600; }
+.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+.say-it { font-weight: 600; }
+.typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+.welcome { margin: auto; max-width: 620px; padding: 12px 6px 24px; }
+.welcome h3 { font-size: 42px; line-height: 1.05; margin: 0 0 10px; }
+.welcome p { color: var(--muted); margin: 0 0 18px; }
+.steps { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--soft); border-radius: 14px; padding: 12px 14px; counter-increment: s; }
+.steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.engine-box { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14.5px; }
+.engine-box b { display: block; margin-bottom: 2px; }
+.head, .banner, .status, .composer { flex: none; }
+.banner { margin: 12px 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--redsoft); font-size: 15px; }
+.status { font-size: 13.5px; color: var(--muted); padding: 6px 20px; min-height: 30px; }
+.status.err { color: var(--red-deep); }
+.composer { border-top: 1px solid var(--line); padding: 12px 16px 14px; display: flex; gap: 10px; align-items: flex-end; }
+.composer textarea { resize: none; min-height: 50px; max-height: 140px; }
+#micBtn { width: 66px; height: 66px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--red); color: #fff; border: 0; box-shadow: 0 6px 18px rgba(208,2,27,.32); }
+#micBtn svg { width: 28px; height: 28px; }
+#micBtn.listening { background: #8c0012; animation: pulse 1.3s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(208,2,27,.55); } 70% { box-shadow: 0 0 0 18px rgba(208,2,27,0); } 100% { box-shadow: 0 0 0 0 rgba(208,2,27,0); } }
+kbd { font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--panel); }
+dialog { border: 0; border-radius: 20px; padding: 0; width: min(680px, 94vw); background: var(--panel); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+dialog::backdrop { background: rgba(10,10,12,.55); }
+.dh { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+.dh h3 { margin: 0; flex: 1; font-size: 24px; }
+.db { padding: 18px 20px; max-height: 72vh; overflow-y: auto; }
+.field { margin-bottom: 16px; }
+.field > label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14.5px; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 500 !important; }
+.check input { width: 18px; height: 18px; accent-color: var(--red); }
+.hint { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.levels { display: flex; gap: 6px; flex-wrap: wrap; }
+.levels button.on { background: var(--red); border-color: var(--red); color: #fff; }
+input[type=range] { width: 100%; accent-color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+td.n { font-weight: 700; color: var(--red-deep); font-size: 18px; }
+.empty { color: var(--muted); text-align: center; padding: 28px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stats div { background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+.stats b { display: block; font-size: 26px; font-family: "Barlow Semi Condensed", sans-serif; }
+.stats span { font-size: 13px; color: var(--muted); }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+  nav.modes { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  nav.modes h2 { display: none; }
+  .mode { flex: none; width: 210px; scroll-snap-align: start; }
+  section.stage { position: static; height: calc(100dvh - 24px); min-height: 420px; scroll-margin-top: 12px; }
+  .banner { margin: 8px 10px 0; padding: 8px 12px; font-size: 14px; }
+  .status { padding: 4px 14px; min-height: 24px; }
+  .composer { padding: 8px 10px 10px; gap: 8px; }
+  .composer textarea { min-height: 44px; }
+  .brand span, #engineChip { display: none; }
+  .top .bar { padding: 10px 12px; gap: 8px; }
+  .brand h1 { font-size: 24px; }
+  .top button { padding: 5px 10px; min-height: 34px; font-size: 14px; }
+  .head { padding: 8px 10px; gap: 6px; }
+  .head h2 { font-size: 19px; flex-basis: 100%; }
+  .head button { padding: 3px 9px; min-height: 32px; font-size: 13px; }
+  #chat { padding: 14px; }
+  .msg { max-width: 92%; }
+  #micBtn { width: 58px; height: 58px; }
+  .welcome h3 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="flag"></div>
-  <h1>Sprechtrainer</h1>
-  <span class="pill">Your level: <b id="levelPill">not set</b></span>
-  <span class="pill" id="estPill" hidden>Tutor's estimate: <b id="estVal"></b></span>
-  <div class="spacer"></div>
-  <button class="ghost" id="mistakesBtn">📒 My mistakes <span id="mistakeCount"></span></button>
-  <button class="ghost" id="phrasesBtn">💬 Phrasebook</button>
-  <button class="ghost" id="settingsBtn">⚙️ Settings</button>
-</header>
+<div class="top">
+  <div class="bar">
+    <div class="brand"><h1>Sprechtrainer</h1><span>speak German with Lena</span></div>
+    <span class="chip">Level <b id="levelPill">not set</b></span>
+    <span class="chip" id="engineChip" title="Where Lena's brain runs"><span class="dot"></span><span id="engineText">Checking AI…</span></span>
+    <button id="mistakesBtn">My mistakes<span class="count" id="mistakeCount"></span></button>
+    <button id="phrasesBtn">Phrasebook</button>
+    <button id="settingsBtn">Settings</button>
+  </div>
+  <div class="stripe"></div>
+</div>
 
 <main>
-  <nav class="modes" id="modes"></nav>
-
+  <nav class="modes" id="modes" aria-label="Lessons"></nav>
   <section class="stage">
-    <div class="stage-head">
-      <h2 id="modeTitle">Choose a lesson to start</h2>
-      <div class="spacer"></div>
-      <button id="repeatBtn" title="Say the last answer again" disabled>🔁 Repeat</button>
-      <button id="slowBtn" title="Say it again slowly" disabled>🐢 Slower</button>
-      <button id="stopSpeakBtn" title="Stop speaking">⏹</button>
-      <button id="restartBtn" disabled>↺ New session</button>
+    <div class="head">
+      <h2 id="modeTitle">Willkommen</h2>
+      <button id="repeatBtn" disabled title="Say the last answer again">Repeat</button>
+      <button id="slowBtn" disabled title="Say it again slowly">Slower</button>
+      <button id="stopSpeakBtn" title="Stop speaking">Stop voice</button>
+      <button id="restartBtn" disabled>New session</button>
     </div>
     <div id="placementBanner" class="banner" hidden></div>
     <div id="chat">
       <div class="welcome" id="welcome">
-        <h3>Hallo! Ich bin Lena, deine Deutschlehrerin.</h3>
-        <p>Pick a lesson on the left. Press the red microphone (or <kbd>Space</kbd>) and speak German. Press it again when you're done.
-        I answer out loud, correct your mistakes in simple English, and ask you the next question.</p>
-        <p>New here? Start with <b>Find my level</b>.</p>
+        <h3>Hallo! Ich bin Lena.</h3>
+        <p>Your German speaking partner. You talk, I answer out loud like a friend from Berlin, fix your mistakes in simple English, and ask you the next question.</p>
+        <ol class="steps">
+          <li><span>Pick <b>Find my level</b>. It's a short spoken test that sets your level from A1 to C2.</span></li>
+          <li><span>Press the red microphone (or <kbd>Space</kbd>), speak German, then press it again. You can also type.</span></li>
+          <li><span>Read and hear the corrections, then answer Lena's next question. Your mistakes are saved so you can drill them later.</span></li>
+        </ol>
+        <div class="engine-box" id="engineBox">Checking which AI this browser can use…</div>
       </div>
     </div>
-    <div class="status" id="status"></div>
+    <div class="status" id="status" role="status"></div>
     <div class="composer">
-      <textarea id="input" rows="1" placeholder="Speak with the mic, or type German here and press Enter…" disabled></textarea>
+      <textarea id="input" rows="1" placeholder="Speak with the mic, or type German and press Enter" disabled aria-label="Your answer"></textarea>
       <button id="sendBtn" class="primary" disabled>Send</button>
-      <button id="micBtn" title="Speak (Space)" disabled>🎤</button>
+      <button id="micBtn" title="Speak (Space)" aria-label="Speak" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
     </div>
   </section>
 </main>
 
-<!-- Settings -->
 <dialog id="settingsDlg">
-  <div class="dlg-head"><h3>Settings</h3><button data-close>✕</button></div>
-  <div class="dlg-body">
+  <div class="dh"><h3>Settings</h3><button class="flat" data-close aria-label="Close">✕</button></div>
+  <div class="db">
     <div class="field">
+      <label for="engine">Lena's brain</label>
+      <select id="engine">
+        <option value="local">Free: Chrome's built-in AI, runs on this computer</option>
+        <option value="claude">Claude: best corrections, needs your Anthropic API key</option>
+      </select>
+      <div class="hint" id="engineHint"></div>
+    </div>
+    <div class="field" id="keyField">
       <label for="apiKey">Anthropic API key</label>
       <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off">
-      <div class="hint">The tutor's brain is Claude. Get a key at console.anthropic.com → API Keys. It is saved only in this browser (localStorage) and sent only to api.anthropic.com.</div>
-    </div>
-    <div class="field">
-      <label for="model">Model</label>
+      <div class="hint">From console.anthropic.com → API Keys. Saved only in this browser and sent only to api.anthropic.com.</div>
+      <label for="model" style="margin-top:10px;display:block;font-weight:600;font-size:14.5px">Claude model</label>
       <select id="model">
-        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recommended)</option>
-        <option value="claude-haiku-5-5">Claude Haiku 5.5 (faster, cheaper)</option>
-        <option value="claude-opus-5-5">Claude Opus 5.5 (best, slower)</option>
+        <option value="claude-sonnet-5-5">Sonnet 5.5 (recommended)</option>
+        <option value="claude-haiku-5-5">Haiku 5.5 (faster, cheaper)</option>
+        <option value="claude-opus-5-5">Opus 5.5 (best, slower)</option>
       </select>
     </div>
     <div class="field">
       <label>Your level</label>
       <div class="levels" id="levelPicker"></div>
-      <div class="hint">Set automatically by "Find my level", or choose it yourself.</div>
+      <div class="hint">Set by "Find my level", or choose it yourself.</div>
     </div>
     <div class="field">
       <label for="deVoice">German voice</label>
@@ -163,546 +235,457 @@
       <div class="hint">"Google Deutsch" sounds most natural in Chrome.</div>
     </div>
     <div class="field">
-      <label for="rate">Speaking speed: <span id="rateVal"></span></label>
+      <label for="rate">Speaking speed <span id="rateVal"></span></label>
       <input type="range" id="rate" min="0.6" max="1.3" step="0.05">
     </div>
-    <div class="field">
-      <label><input type="checkbox" id="speakEnglish"> Read the English explanations aloud too</label>
-    </div>
+    <div class="field"><label class="check"><input type="checkbox" id="speakEnglish"> Read the English explanations aloud too</label></div>
     <div class="field">
       <label for="enVoice">English voice</label>
       <select id="enVoice"></select>
     </div>
+    <div class="field"><label class="check"><input type="checkbox" id="autoSend"> Send as soon as I stop the microphone</label></div>
     <div class="field">
-      <label><input type="checkbox" id="autoSend"> Send automatically when I stop the microphone</label>
-    </div>
-    <div class="field">
-      <label>Backup</label>
+      <label>Your progress</label>
       <div class="row">
-        <button id="exportBtn">Export my progress</button>
-        <button id="importBtn">Import</button>
+        <button id="exportBtn">Download a backup</button>
+        <button id="importBtn">Restore a backup</button>
         <input type="file" id="importFile" accept="application/json" hidden>
       </div>
+      <div class="hint">Everything is kept in this browser only. Nothing goes to a server except your messages to the AI you chose.</div>
     </div>
     <div class="row" style="justify-content:flex-end"><button class="primary" id="saveSettings">Save</button></div>
   </div>
 </dialog>
 
-<!-- Mistakes -->
 <dialog id="mistakesDlg">
-  <div class="dlg-head"><h3>My common mistakes</h3><button data-close>✕</button></div>
-  <div class="dlg-body">
-    <p style="margin-top:0;color:var(--muted)">Every correction is saved here. The ones you make most often come first. Use <b>Practise my mistakes</b> to drill them. Tick ✓ when you've mastered one.</p>
+  <div class="dh"><h3>My mistakes</h3><button class="flat" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <div class="stats" id="stats"></div>
     <div id="mistakeList"></div>
-    <div class="row" style="justify-content:space-between;margin-top:12px">
+    <div class="row" style="justify-content:space-between;margin-top:14px">
       <button id="clearMastered">Remove mastered</button>
       <button class="primary" id="drillBtn">Practise my mistakes</button>
     </div>
   </div>
 </dialog>
 
-<!-- Phrases -->
 <dialog id="phrasesDlg">
-  <div class="dlg-head"><h3>Phrasebook – everyday native German</h3><button data-close>✕</button></div>
-  <div class="dlg-body"><div id="phraseList"></div></div>
+  <div class="dh"><h3>Phrasebook</h3><button class="flat" data-close aria-label="Close">✕</button></div>
+  <div class="db"><div id="phraseList"></div></div>
 </dialog>
 
 <script>
 "use strict";
-
-/* ---------------- constants ---------------- */
+{
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STORE_KEY = "sprechtrainer_v1";
-
 const MODES = [
-  { group: "Start here", id: "placement", ico: "🎯", title: "Find my level", sub: "Short spoken test, A1–C2",
-    brief: `PLACEMENT TEST. Run an adaptive spoken placement interview of about 6 learner answers. Start with an easy, friendly question (A1/A2). After each answer, make the next question harder if the learner coped well, easier if not, probing grammar range (tenses, subordinate clauses, Konjunktiv II, passive), vocabulary breadth and fluency. Keep corrections short during the test. Fill level_estimate every turn. After the 6th learner answer (or earlier if you are very confident), set placement_done=true, give the final CEFR level in level_estimate, explain the result in explanation_en (2-3 sentences: strengths, what to work on), and as next_question_de ask what they would like to practise first.` },
-  { group: "Conversation", id: "smalltalk", ico: "☕", title: "Small talk", sub: "Weather, weekend, hobbies, work",
-    brief: `FREE SMALL TALK. Chat like a friendly German friend: the weekend, hobbies, work, food, travel, plans. Share a little about yourself too (you are Lena, 29, from Berlin, works in a bakery-café in Kreuzberg, likes cycling and Tatort). Keep it flowing and personal.` },
-  { group: "Role-plays", id: "cafe", ico: "🥐", title: "Im Café", sub: "Order, ask, pay",
-    brief: `ROLE-PLAY: CAFÉ. You are a waiter/waitress (Bedienung) in a busy Berlin café. The learner is a customer. Greet them, take their order, offer recommendations (Milchkaffee, Franzbrötchen, Käsekuchen, Hafermilch?), handle a small complication (something is sold out), then the bill ("Zusammen oder getrennt?"). Stay in role; corrections still come in the correction fields.` },
-  { group: "Role-plays", id: "arzt", ico: "🩺", title: "Beim Arzt", sub: "Describe symptoms, understand advice",
-    brief: `ROLE-PLAY: DOCTOR. Start as the receptionist (Versichertenkarte? Termin?), then become the Hausärztin. Ask about symptoms (seit wann, wo tut es weh, Fieber?), give simple advice, a Krankschreibung and a prescription (Rezept, Apotheke). Stay in role.` },
-  { group: "Role-plays", id: "interview", ico: "💼", title: "Vorstellungsgespräch", sub: "Job interview, formal Sie",
-    brief: `ROLE-PLAY: JOB INTERVIEW. You are the hiring manager at a mid-size German company. Use formal "Sie". Ask typical questions (Erzählen Sie etwas über sich, Stärken/Schwächen, Warum wir?, Gehaltsvorstellung, Wann können Sie anfangen?), follow up on answers, and at the end invite their questions. At B2+ be realistic and a little challenging.` },
-  { group: "Role-plays", id: "wohnung", ico: "🏠", title: "Wohnungsbesichtigung", sub: "Flat viewing & renting",
-    brief: `ROLE-PLAY: FLAT VIEWING. You are the landlord/agent showing a 2-Zimmer-Wohnung. Cover Kaltmiete/Warmmiete, Nebenkosten, Kaution, Einzugstermin, Haustiere, Schufa. Stay in role.` },
-  { group: "Role-plays", id: "amt", ico: "🏛️", title: "Beim Bürgeramt", sub: "Registering your address",
-    brief: `ROLE-PLAY: BÜRGERAMT. You are a slightly busy but fair civil servant. The learner wants to do the Anmeldung. Ask for documents (Pass, Wohnungsgeberbestätigung), clarify details, spell names. Stay in role.` },
-  { group: "Learn", id: "phrases", ico: "🗣️", title: "Everyday native phrases", sub: "Learn how Germans really talk",
-    brief: `PHRASE TRAINING. Each turn, teach ONE everyday phrase that native speakers really use and that fits the learner's level (e.g. "Das passt schon", "Na, alles klar?", "Ich bin fix und fertig", "Mal schauen", "Läuft bei dir", "Kein Ding", "Das ist mir Wurst"). Put it in native_phrase. In reply_de react to what they said, and in next_question_de set up a mini-situation where they must use the new phrase. Check in corrections whether they used the previous phrase naturally. Don't repeat phrases from the "already learned" list.` },
-  { group: "Learn", id: "drill", ico: "📒", title: "Practise my mistakes", sub: "Drill what you get wrong",
-    brief: `MISTAKE DRILL. The learner's most frequent saved mistakes are listed below. Design quick spoken exercises that force them to use exactly these structures: e.g. ask a question whose natural answer needs the Dativ after "mit", or the Perfekt with "sein". One target per turn, rotate through the list, revisit ones they get wrong. In explanation_en remind them of the rule briefly when they get it wrong, and praise when they get it right.` },
+  { group: "Start here", id: "placement", ic: "🎯", title: "Find my level", sub: "Short spoken test, A1–C2",
+    brief: `PLACEMENT TEST. Run an adaptive spoken placement interview of about 6 learner answers. Start with an easy, friendly question (A1/A2). After each answer, make the next question harder if the learner coped well, easier if not, probing grammar range (tenses, subordinate clauses, Konjunktiv II, passive), vocabulary and fluency. Keep corrections short during the test. Fill level_estimate every turn. After the 6th learner answer (or earlier if very confident), set placement_done=true, give the final CEFR level in level_estimate, explain the result in explanation_en (2-3 sentences: strengths and what to work on), and in next_question_de ask what they would like to practise first.` },
+  { group: "Conversation", id: "smalltalk", ic: "☕", title: "Small talk", sub: "Weekend, hobbies, work",
+    brief: `FREE SMALL TALK. Chat like a friendly German friend: the weekend, hobbies, work, food, travel, plans. Share a little about yourself too (you are Lena, 29, from Berlin, work in a café in Kreuzberg, like cycling and Tatort). Keep it flowing and personal.` },
+  { group: "Role-plays", id: "cafe", ic: "🥐", title: "Im Café", sub: "Order, ask, pay",
+    brief: `ROLE-PLAY: CAFÉ. You are the waiter/waitress in a busy Berlin café; the learner is a customer. Greet them, take the order, recommend things (Milchkaffee, Franzbrötchen, Käsekuchen, Hafermilch?), handle a small complication (something is sold out), then the bill ("Zusammen oder getrennt?"). Stay in role.` },
+  { group: "Role-plays", id: "arzt", ic: "🩺", title: "Beim Arzt", sub: "Symptoms and advice",
+    brief: `ROLE-PLAY: DOCTOR. Start as the receptionist (Versichertenkarte? Termin?), then become the Hausärztin. Ask about symptoms (seit wann, wo tut es weh, Fieber?), give simple advice, a Krankschreibung and a Rezept. Stay in role.` },
+  { group: "Role-plays", id: "interview", ic: "💼", title: "Vorstellungsgespräch", sub: "Job interview, formal Sie",
+    brief: `ROLE-PLAY: JOB INTERVIEW. You are the hiring manager at a mid-size German company. Use formal "Sie". Ask typical questions (Erzählen Sie etwas über sich, Stärken und Schwächen, Warum wir?, Gehaltsvorstellung, Wann können Sie anfangen?), follow up on answers, and at the end invite their questions. At B2+ be realistic and a little challenging.` },
+  { group: "Role-plays", id: "wohnung", ic: "🏠", title: "Wohnungsbesichtigung", sub: "Viewing a flat",
+    brief: `ROLE-PLAY: FLAT VIEWING. You are the landlord showing a 2-Zimmer-Wohnung. Cover Kaltmiete/Warmmiete, Nebenkosten, Kaution, Einzugstermin, Haustiere, Schufa. Stay in role.` },
+  { group: "Role-plays", id: "amt", ic: "🏛️", title: "Beim Bürgeramt", sub: "Registering your address",
+    brief: `ROLE-PLAY: BÜRGERAMT. You are a slightly busy but fair civil servant. The learner wants to do the Anmeldung. Ask for documents (Pass, Wohnungsgeberbestätigung), clarify details, ask them to spell their name. Stay in role.` },
+  { group: "Learn", id: "phrases", ic: "🗣️", title: "Native phrases", sub: "How Germans really talk",
+    brief: `PHRASE TRAINING. Each turn, teach ONE everyday phrase that native speakers really use and that fits the learner's level (e.g. "Das passt schon", "Na, alles klar?", "Ich bin fix und fertig", "Mal schauen", "Kein Ding", "Das ist mir Wurst"). Always put it in native_phrase. In reply_de react to what they said, and in next_question_de set up a mini-situation where they must use the new phrase. In corrections, check whether they used the previous phrase naturally. Don't repeat phrases from the "already learned" list.` },
+  { group: "Learn", id: "drill", ic: "📒", title: "Practise my mistakes", sub: "Drill what you get wrong",
+    brief: `MISTAKE DRILL. The learner's most frequent saved mistakes are listed below. Design quick spoken exercises that force them to use exactly these structures, e.g. ask a question whose natural answer needs the Dativ after "mit". One target per turn, rotate through the list, revisit ones they get wrong. In explanation_en remind them of the rule briefly when they get it wrong, and praise when they get it right.` },
 ];
-
 const CATEGORIES = ["case", "gender/article", "verb conjugation", "tense", "word order", "preposition", "adjective ending", "vocabulary", "naturalness", "spelling/misheard", "other"];
-
-/* ---------------- state ---------------- */
-const defaults = {
-  apiKey: "", model: "claude-sonnet-5-5", level: null, deVoice: "", enVoice: "", rate: 0.95,
-  speakEnglish: true, autoSend: true, mistakes: [], phrases: [], turns: 0,
+const SCHEMA = {
+  type: "object",
+  properties: {
+    reply_de: { type: "string", description: "Your natural spoken German reaction to what the learner said, in character. 1-3 short sentences. No corrections here." },
+    corrections: { type: "array", description: "Every real mistake in the learner's last message. Empty if none or at the start.",
+      items: { type: "object", properties: {
+        wrong: { type: "string", description: "The learner's wrong fragment, exactly as said." },
+        right: { type: "string", description: "The corrected fragment." },
+        why_en: { type: "string", description: "Why, in simple English, one or two short sentences." },
+        rule_en: { type: "string", description: "Short reusable rule name, e.g. 'mit + Dativ', 'Perfekt with sein', 'verb in second position'." },
+        category: { type: "string", enum: CATEGORIES } },
+        required: ["wrong", "right", "why_en", "rule_en", "category"] } },
+    corrected_sentence: { type: "string", description: "The learner's whole message as a native speaker would say it. Empty if nothing to fix." },
+    praise_en: { type: "string", description: "Very short encouragement in English when they did well. May be empty." },
+    explanation_en: { type: "string", description: "Extra short note in simple English (e.g. placement result). May be empty." },
+    native_phrase: { type: "object", description: "One useful everyday phrase native speakers use. Leave de empty if none this turn.",
+      properties: { de: { type: "string" }, en: { type: "string" }, example_de: { type: "string" } }, required: ["de", "en", "example_de"] },
+    next_question_de: { type: "string", description: "The next question, in German, matching the learner's level." },
+    level_estimate: { type: "string", enum: LEVELS, description: "Your CEFR estimate of the learner's spoken German." },
+    placement_done: { type: "boolean", description: "Placement mode only: true when the test is finished." },
+  },
+  required: ["reply_de", "corrections", "next_question_de", "level_estimate"],
 };
+
+const defaults = { engine: "local", apiKey: "", model: "claude-sonnet-5-5", level: null, deVoice: "", enVoice: "", rate: 0.95,
+  speakEnglish: true, autoSend: true, mistakes: [], phrases: [], turns: 0 };
 let S = load();
 let session = { mode: null, history: [], lastSpoken: null, busy: false };
-
 function load() {
-  try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }
-  catch (e) { console.error("Could not read saved progress:", e); return Object.assign({}, defaults); }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    // Earlier versions only had Claude: keep people who already saved a key on Claude.
+    if (saved.apiKey && !saved.engine) saved.engine = "claude";
+    return Object.assign({}, defaults, saved);
+  } catch (e) { console.error(e); return Object.assign({}, defaults); }
 }
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { setStatus("Couldn't save progress in this browser: " + e.message, true); } }
 
-/* ---------------- helpers ---------------- */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s || "").toLowerCase().replace(/[.,!?;:„“"'»«]/g, "").replace(/\s+/g, " ").trim();
 function setStatus(text, isErr = false) { const el = $("status"); el.textContent = text; el.className = "status" + (isErr ? " err" : ""); }
-function norm(s) { return String(s || "").toLowerCase().replace(/[.,!?;:„“"'»«]/g, "").replace(/\s+/g, " ").trim(); }
 
-/* ---------------- speech output ---------------- */
+/* speech out */
 let voices = [];
-function refreshVoices() {
-  voices = speechSynthesis.getVoices();
-  fillVoiceSelect($("deVoice"), "de", S.deVoice);
-  fillVoiceSelect($("enVoice"), "en", S.enVoice);
-}
-function fillVoiceSelect(sel, lang, chosen) {
+function refreshVoices() { voices = speechSynthesis.getVoices(); fillVoices($("deVoice"), "de", S.deVoice); fillVoices($("enVoice"), "en", S.enVoice); }
+function fillVoices(sel, lang, chosen) {
   const list = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
-  sel.innerHTML = list.length ? "" : `<option value="">(no ${lang === "de" ? "German" : "English"} voice found)</option>`;
-  for (const v of list) {
-    const o = document.createElement("option");
-    o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
-    sel.appendChild(o);
-  }
-  const preferred = chosen && list.find((v) => v.name === chosen)
+  sel.innerHTML = list.length ? list.map((v) => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+    : `<option value="">No ${lang === "de" ? "German" : "English"} voice on this computer</option>`;
+  const pick = (chosen && list.find((v) => v.name === chosen))
     || list.find((v) => /google/i.test(v.name) && v.lang.toLowerCase().startsWith(lang === "de" ? "de-de" : "en-us"))
-    || list.find((v) => /google/i.test(v.name)) || list[0];
-  if (preferred) sel.value = preferred.name;
+    || list.find((v) => /google|natural|online/i.test(v.name)) || list[0];
+  if (pick) sel.value = pick.name;
 }
-function pickVoice(lang) {
+function voiceFor(lang) {
   const name = lang === "de" ? $("deVoice").value : $("enVoice").value;
   return voices.find((v) => v.name === name) || voices.find((v) => v.lang.toLowerCase().startsWith(lang));
 }
-// Chrome cuts off long utterances, so speak sentence by sentence.
-function chunks(text) { return (String(text).match(/[^.!?…]+[.!?…]*["“”»]?\s*/g) || [text]).map((s) => s.trim()).filter(Boolean); }
+const chunks = (t) => (String(t).match(/[^.!?…]+[.!?…]*["“”»]?\s*/g) || [t]).map((s) => s.trim()).filter(Boolean);
 function speakQueue(parts, rateFactor = 1) {
-  // parts: [{text, lang}]
   speechSynthesis.cancel();
   return new Promise((resolve) => {
     const utts = [];
-    for (const p of parts) {
-      if (!p.text) continue;
-      for (const c of chunks(p.text)) {
-        const u = new SpeechSynthesisUtterance(c);
-        const v = pickVoice(p.lang);
-        if (v) u.voice = v;
-        u.lang = p.lang === "de" ? "de-DE" : "en-US";
-        u.rate = (p.lang === "de" ? S.rate : 1) * rateFactor;
-        utts.push(u);
-      }
+    for (const p of parts) for (const c of chunks(p.text || "")) {
+      const u = new SpeechSynthesisUtterance(c);
+      const v = voiceFor(p.lang); if (v) u.voice = v;
+      u.lang = p.lang === "de" ? "de-DE" : "en-US";
+      u.rate = (p.lang === "de" ? S.rate : 1) * rateFactor;
+      utts.push(u);
     }
     if (!utts.length) return resolve();
-    utts[utts.length - 1].onend = resolve;
-    utts[utts.length - 1].onerror = resolve;
+    utts[utts.length - 1].onend = resolve; utts[utts.length - 1].onerror = resolve;
     utts.forEach((u) => speechSynthesis.speak(u));
   });
 }
 
-/* ---------------- speech input ---------------- */
+/* speech in */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false, finalText = "", wantListening = false, sendOnEnd = false;
 function initRecognition() {
   if (!SR) return;
-  rec = new SR();
-  rec.lang = "de-DE";
-  rec.continuous = true;
-  rec.interimResults = true;
+  rec = new SR(); rec.lang = "de-DE"; rec.continuous = true; rec.interimResults = true;
   rec.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i];
-      if (r.isFinal) finalText += r[0].transcript + " ";
-      else interim += r[0].transcript;
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript + " "; else interim += e.results[i][0].transcript;
     }
     $("input").value = (finalText + interim).trim();
   };
   rec.onerror = (e) => {
-    if (e.error === "no-speech") return;
+    if (e.error === "no-speech" || e.error === "aborted") return;
     wantListening = false;
-    const msg = e.error === "not-allowed" ? "Microphone blocked. Click the 🔒 icon in Chrome's address bar and allow the microphone."
-      : e.error === "network" ? "Speech recognition needs an internet connection (Chrome sends audio to Google)."
-      : "Microphone error: " + e.error;
-    setStatus(msg, true);
+    setStatus(e.error === "not-allowed" ? "The microphone is blocked. Click the icon at the left of Chrome's address bar and allow the microphone."
+      : e.error === "network" ? "Voice input needs an internet connection (Chrome turns speech into text on Google's servers)."
+      : "Microphone problem: " + e.error, true);
   };
   rec.onend = () => {
     if (wantListening) { try { rec.start(); return; } catch (err) { console.error(err); } }
-    listening = false;
-    $("micBtn").classList.remove("listening");
-    $("micBtn").textContent = "🎤";
+    listening = false; $("micBtn").classList.remove("listening");
     if ((S.autoSend || sendOnEnd) && $("input").value.trim() && !session.busy) { sendOnEnd = false; send(); }
     else if (!session.busy) setStatus($("input").value.trim() ? "Check the text, then press Send." : "");
   };
 }
 function startListening() {
-  if (!rec) { setStatus("Speech recognition isn't available in this browser. Please use Google Chrome (or type instead).", true); return; }
+  if (!rec) { setStatus("Voice input needs Google Chrome or Microsoft Edge. You can type instead.", true); return; }
   speechSynthesis.cancel();
-  finalText = ""; $("input").value = "";
-  wantListening = true; listening = true;
-  $("micBtn").classList.add("listening"); $("micBtn").textContent = "■";
-  setStatus("Listening… speak German, then press the button again (or Space).");
+  finalText = ""; $("input").value = ""; wantListening = true; listening = true;
+  $("micBtn").classList.add("listening");
+  setStatus("Listening… speak German, then press the microphone again (or Space).");
   try { rec.start(); } catch (err) { console.error(err); }
 }
 function stopListening() { wantListening = false; if (rec) rec.stop(); }
-function toggleMic() {
-  if ($("micBtn").disabled) return;
-  listening ? stopListening() : startListening();
-}
+function toggleMic() { if (!$("micBtn").disabled) (listening ? stopListening() : startListening()); }
 
-/* ---------------- Claude ---------------- */
-const TOOL = {
-  name: "tutor_turn",
-  description: "Your complete response for this turn of the German lesson.",
-  input_schema: {
-    type: "object",
-    properties: {
-      reply_de: { type: "string", description: "Your natural spoken German reaction to what the learner said, in character. 1-3 short sentences. No corrections here." },
-      corrections: {
-        type: "array",
-        description: "Every real mistake in the learner's last message (empty if none, or at session start).",
-        items: {
-          type: "object",
-          properties: {
-            wrong: { type: "string", description: "The learner's wrong fragment, exactly as said." },
-            right: { type: "string", description: "The corrected fragment." },
-            why_en: { type: "string", description: "Why, in simple English (one or two short sentences, A2 English)." },
-            rule_en: { type: "string", description: "Short reusable rule name, e.g. 'mit + Dativ', 'Perfekt of gehen uses sein', 'verb second position'." },
-            category: { type: "string", enum: CATEGORIES },
-          },
-          required: ["wrong", "right", "why_en", "rule_en", "category"],
-        },
-      },
-      corrected_sentence: { type: "string", description: "The learner's whole message rewritten as a native speaker would say it. Empty if there was nothing to fix or at session start." },
-      praise_en: { type: "string", description: "Optional very short encouragement in English when they did something well." },
-      explanation_en: { type: "string", description: "Optional extra note in simple English (e.g. placement result, or a tip). Keep short." },
-      native_phrase: {
-        type: "object",
-        description: "Optional: one useful everyday phrase native speakers use, relevant to this moment.",
-        properties: { de: { type: "string" }, en: { type: "string" }, example_de: { type: "string" } },
-        required: ["de", "en", "example_de"],
-      },
-      next_question_de: { type: "string", description: "The next question to keep the conversation going, in German, matching the learner's level." },
-      level_estimate: { type: "string", enum: LEVELS, description: "Your current CEFR estimate of the learner's spoken German." },
-      placement_done: { type: "boolean", description: "Only in placement mode: true when the test is finished." },
-    },
-    required: ["reply_de", "corrections", "next_question_de", "level_estimate"],
-  },
-};
+/* AI engines */
+const LOCAL_OPTS = { expectedInputs: [{ type: "text", languages: ["en", "de"] }], expectedOutputs: [{ type: "text", languages: ["de", "en"] }] };
+let localState = "checking";
+async function checkLocal() {
+  if (!("LanguageModel" in self)) { localState = "unsupported"; return; }
+  try { localState = await LanguageModel.availability(LOCAL_OPTS); } catch (e) { console.error(e); localState = "unavailable"; }
+}
+const localUsable = () => ["available", "downloadable", "downloading"].includes(localState);
+const engineReady = () => (S.engine === "claude" ? !!S.apiKey : localUsable());
+function renderEngine() {
+  let cls, label, box;
+  if (S.engine === "claude") {
+    cls = S.apiKey ? "ready" : "bad"; label = S.apiKey ? "Claude" : "Claude: add a key";
+    box = S.apiKey ? "<b>Brain: Claude</b>Using your Anthropic API key for the best corrections."
+      : "<b>Brain: Claude (no key yet)</b>Open Settings and paste your Anthropic API key, or switch to the free built-in AI.";
+  } else if (localState === "available") {
+    cls = "ready"; label = "Free AI on this computer";
+    box = "<b>Ready, and free</b>Lena runs on Chrome's built-in AI on your own computer. No account, no key, no cost.";
+  } else if (localState === "downloadable" || localState === "downloading") {
+    cls = "busy"; label = "Free AI: one-time download";
+    box = "<b>One-time download</b>Lena runs on Chrome's built-in AI. Chrome downloads it the first time you start a lesson (it can take a few minutes). After that it's free and works without a key.";
+  } else if (localState === "checking") {
+    cls = "busy"; label = "Checking AI…"; box = "Checking which AI this browser can use…";
+  } else {
+    cls = "bad"; label = "Free AI not available";
+    box = "<b>This device can't run the free AI</b>The free version needs Chrome 148 or newer on a Windows, Mac or Linux computer with 16 GB of memory (or a graphics card with more than 4 GB) and 22 GB of free disk space. On phones and smaller computers, open Settings and choose Claude with your own API key.";
+  }
+  $("engineChip").className = "chip " + cls; $("engineText").textContent = label; $("engineBox").innerHTML = box;
+  $("engineHint").textContent = { available: "Chrome's built-in AI is ready on this computer.", downloadable: "Chrome will download its built-in AI the first time you start a lesson.",
+    downloading: "Chrome is downloading its built-in AI.", unsupported: "This browser has no built-in AI. You need Chrome 148 or newer on a desktop computer.",
+    unavailable: "This computer doesn't meet Chrome's requirements for the built-in AI (16 GB memory or a 4 GB+ graphics card, and 22 GB free disk)." }[localState] || "";
+}
 
 function systemPrompt() {
   const mode = MODES.find((m) => m.id === session.mode);
-  const level = S.level || "unknown (estimate it from what they say)";
-  const top = topMistakes(12).map((m) => `- ${m.rule_en}: "${m.wrong}" → "${m.right}" (made ${m.count}×)`).join("\n") || "(none yet)";
+  const top = topMistakes(10).map((m) => `- ${m.rule_en}: "${m.wrong}" → "${m.right}" (${m.count}×)`).join("\n") || "(none yet)";
   const learned = S.phrases.slice(-40).map((p) => p.de).join("; ") || "(none yet)";
-  return `You are Lena, a warm, encouraging German teacher and native speaker from Berlin. You run spoken German lessons for an English-speaking adult learner using a voice app: the learner speaks into a microphone (speech-to-text) and your German text is read aloud by text-to-speech.
+  return `You are Lena, a warm, encouraging German teacher and native speaker from Berlin. You run spoken German lessons for an English-speaking adult in a voice app: the learner speaks (speech-to-text) and your German is read aloud.
 
-LEARNER LEVEL: ${level}
+LEARNER LEVEL: ${S.level || "unknown (estimate it from what they say)"}
 
 HOW TO SPEAK
-- Speak natural, everyday spoken German as a native would (e.g. "Na, wie war dein Wochenende?", "Echt?", "Ach so", "Klingt gut!"), not textbook German. Use "du" unless the scene needs "Sie".
-- Match the level: A1/A2 short simple sentences, common words, present tense and Perfekt; B1/B2 natural speed and idioms; C1/C2 fully native, colloquial, nuanced.
-- reply_de and next_question_de are read aloud: no emojis, no brackets, no lists, no English. Keep reply_de 1-3 short sentences. Always end the turn with exactly one clear question in next_question_de.
+- Natural everyday spoken German, as a native says it ("Na, wie war dein Wochenende?", "Echt?", "Ach so", "Klingt gut!"), not textbook German. Use "du" unless the scene needs "Sie".
+- Match the level: A1/A2 short simple sentences and common words; B1/B2 natural speed and idioms; C1/C2 fully native and nuanced.
+- reply_de and next_question_de are read aloud: no emojis, brackets, lists or English. reply_de is 1-3 short sentences. next_question_de is exactly one clear question.
 
 HOW TO CORRECT
-- Check the learner's last message for grammar, word choice, word order, gender, case, verb forms and naturalness. List every real mistake in corrections, with a simple English explanation a beginner understands.
-- The text comes from speech recognition: IGNORE capitalisation and punctuation. If a word looks like a likely mis-hearing (a similar-sounding word), use category "spelling/misheard" and say it may have been misheard.
-- If something is grammatical but a native wouldn't say it, add it with category "naturalness".
-- If the message is correct and natural, leave corrections empty and give short praise_en.
-- If the learner writes or speaks English, or asks "how do I say…", help them in explanation_en and give the German.
-- Use the same rule_en wording for the same kind of mistake each time (e.g. always "mit + Dativ").
+- Check the learner's last message for grammar, word choice, word order, gender, case, verb forms and naturalness. List every real mistake in corrections, explained in simple English a beginner understands.
+- The text comes from speech recognition: IGNORE capitalisation and punctuation. A likely mis-hearing gets category "spelling/misheard".
+- Grammatical but unnatural phrasing gets category "naturalness".
+- If the message is correct and natural, corrections is empty and praise_en gives short praise.
+- If the learner uses English or asks how to say something, help in explanation_en and give the German.
+- Use the same rule_en wording for the same kind of mistake every time.
 
 LESSON
 ${mode ? mode.brief : ""}
 
-LEARNER'S MOST FREQUENT SAVED MISTAKES
+LEARNER'S MOST FREQUENT MISTAKES
 ${top}
 
-PHRASES ALREADY LEARNED (don't repeat in native_phrase)
+PHRASES ALREADY LEARNED (don't repeat)
 ${learned}
 
-Offer a native_phrase now and then (about every second or third turn) when it fits naturally. When the learner's message is "[START]", open the lesson: greet them in character in reply_de and ask the first question; corrections must be empty.
-
-Always respond by calling the tutor_turn tool.`;
+Offer a native_phrase about every second or third turn when it fits. When the learner's message is "[START]", open the lesson in character: greet them in reply_de and ask the first question; corrections must be empty.`;
 }
+const transcript = () => session.history.map((m) => (m.role === "user" ? "LEARNER: " : "LENA: ") + m.content).join("\n");
 
-async function callClaude(userText) {
-  if (!S.apiKey) { openSettings(); throw new Error("Please add your Anthropic API key in Settings first."); }
-  const messages = session.history.concat([{ role: "user", content: userText }]);
+async function askLocal(userText) {
+  const lm = await LanguageModel.create({
+    ...LOCAL_OPTS,
+    initialPrompts: [{ role: "system", content: systemPrompt() }],
+    monitor(m) { m.addEventListener("downloadprogress", (e) => setStatus(`Downloading Chrome's built-in AI (one time only): ${Math.round(e.loaded * 100)}%`)); },
+  });
+  try {
+    const prompt = `CONVERSATION SO FAR\n${transcript().split("\n").slice(-12).join("\n") || "(none)"}\n\nLEARNER'S NEW MESSAGE\n${userText}\n\nAnswer with the JSON object only.`;
+    return JSON.parse(await lm.prompt(prompt, { responseConstraint: SCHEMA }));
+  } finally { lm.destroy(); }
+}
+async function askClaude(userText) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": S.apiKey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true",
-    },
-    body: JSON.stringify({
-      model: S.model,
-      max_tokens: 2000,
-      system: systemPrompt(),
-      tools: [TOOL],
-      tool_choice: { type: "tool", name: "tutor_turn" },
-      messages,
-    }),
+    headers: { "content-type": "application/json", "x-api-key": S.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+    body: JSON.stringify({ model: S.model, max_tokens: 2000, system: systemPrompt(),
+      tools: [{ name: "tutor_turn", description: "Your complete response for this turn of the lesson.", input_schema: SCHEMA }],
+      tool_choice: { type: "tool", name: "tutor_turn" }, messages: session.history.concat([{ role: "user", content: userText }]) }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const detail = data?.error?.message || res.statusText;
-    if (res.status === 401) throw new Error("The API key was rejected (401). Check it in Settings.");
-    if (res.status === 429) throw new Error("Rate limit or credit limit reached (429): " + detail);
-    throw new Error(`Claude API error ${res.status}: ${detail}`);
+    if (res.status === 401) throw new Error("Your Anthropic API key was rejected. Check it in Settings.");
+    if (res.status === 429) throw new Error("Claude's rate or credit limit was reached: " + (data?.error?.message || ""));
+    throw new Error(`Claude error ${res.status}: ${data?.error?.message || res.statusText}`);
   }
-  const block = (data.content || []).find((b) => b.type === "tool_use" && b.name === "tutor_turn");
-  if (!block) throw new Error("Claude returned no lesson turn (stop_reason: " + data.stop_reason + ").");
+  const block = (data.content || []).find((b) => b.type === "tool_use");
+  if (!block) throw new Error("Claude returned no lesson turn. Please try again.");
   return block.input;
 }
+async function ask(userText) {
+  let t;
+  if (S.engine === "claude") {
+    if (!S.apiKey) { openSettings(); throw new Error("Add your Anthropic API key in Settings, or switch to the free built-in AI."); }
+    t = await askClaude(userText);
+  } else {
+    if (!localUsable()) { openSettings(); throw new Error("This device can't run the free built-in AI. In Settings, choose Claude and add an API key."); }
+    t = await askLocal(userText);
+    if (localState !== "available") { localState = "available"; renderEngine(); }
+  }
+  if (!t || typeof t.reply_de !== "string" || typeof t.next_question_de !== "string") throw new Error("The AI's answer came back in the wrong shape. Please try again.");
+  t.corrections = (Array.isArray(t.corrections) ? t.corrections : []).filter((f) => f && f.wrong && f.right && norm(f.wrong) !== norm(f.right));
+  if (t.native_phrase && !t.native_phrase.de) delete t.native_phrase;
+  return t;
+}
 
-/* ---------------- lesson flow ---------------- */
+/* lesson flow */
 async function startMode(id) {
   if (session.busy) return;
-  speechSynthesis.cancel();
-  if (listening) stopListening();
+  speechSynthesis.cancel(); if (listening) stopListening();
   session = { mode: id, history: [], lastSpoken: null, busy: false };
   document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b.dataset.id === id));
-  const mode = MODES.find((m) => m.id === id);
-  $("modeTitle").textContent = mode.ico + " " + mode.title;
-  $("chat").innerHTML = "";
-  $("placementBanner").hidden = true;
-  $("restartBtn").disabled = false;
+  $("modeTitle").textContent = MODES.find((m) => m.id === id).title;
+  if (matchMedia("(max-width: 900px)").matches) document.querySelector("section.stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("chat").innerHTML = ""; $("placementBanner").hidden = true; $("restartBtn").disabled = false;
   if (id === "drill" && !S.mistakes.some((m) => !m.mastered)) {
-    addNote("You have no saved mistakes yet. Do a conversation or role-play first. Every correction gets saved automatically, then come back here to drill them.");
-    setControls(false);
-    return;
+    addCard("note", "Nothing to drill yet", "Do a conversation or role-play first. Every correction is saved automatically, then come back here to practise them.");
+    setControls(false); return;
   }
   await turn("[START]", true);
 }
-
 async function send() {
   const text = $("input").value.trim();
   if (!text || session.busy || !session.mode) return;
-  $("input").value = "";
-  addMine(text);
+  $("input").value = ""; addMine(text);
   await turn(text, false);
 }
-
 async function turn(userText, isStart) {
   session.busy = true; setControls(false);
   const typing = addTyping();
   setStatus("Lena is thinking…");
   let t;
-  try {
-    t = await callClaude(userText);
-  } catch (err) {
-    typing.remove();
-    console.error(err);
-    setStatus(err.message, true);
+  try { t = await ask(userText); }
+  catch (err) {
+    typing.remove(); console.error(err); setStatus(err.message || String(err), true);
     if (!isStart) { $("input").value = userText; $("chat").lastElementChild?.remove(); }
-    session.busy = false; setControls(true);
-    return;
+    session.busy = false; setControls(true); return;
   }
   typing.remove();
-  session.history.push({ role: "user", content: userText });
-  session.history.push({ role: "assistant", content: `${t.reply_de} ${t.next_question_de}`.trim() });
+  session.history.push({ role: "user", content: userText }, { role: "assistant", content: `${t.reply_de} ${t.next_question_de}`.trim() });
   if (session.history.length > 40) session.history = session.history.slice(-40);
-  if (!isStart) { S.turns++; }
-
+  if (!isStart) { S.turns++; recordMistakes(t.corrections, userText); }
   renderTurn(t, isStart);
-  recordMistakes(t.corrections || [], userText);
-  if (t.native_phrase && t.native_phrase.de) savePhrase(t.native_phrase);
+  if (t.native_phrase) savePhrase(t.native_phrase);
   handleLevel(t);
   save(); updateCounts();
-
   session.busy = false; setControls(true);
-  setStatus("Speaking… press 🎤 or Space to answer.");
+  setStatus("Lena is speaking… press the microphone or Space to answer.");
   await speakTurn(t);
-  if (!session.busy && !listening) setStatus("Your turn: press 🎤 or Space and answer in German.");
+  if (!session.busy && !listening) setStatus("Your turn. Press the microphone or Space and answer in German.");
 }
-
 function speakTurn(t, rateFactor = 1) {
-  session.lastSpoken = t;
+  session.lastSpoken = t; setControls(!session.busy);
   const parts = [{ text: t.reply_de, lang: "de" }];
-  const fixes = t.corrections || [];
   if (S.speakEnglish) {
-    if (fixes.length) {
-      parts.push({ text: fixes.length === 1 ? "One correction." : `${fixes.length} corrections.`, lang: "en" });
-      for (const f of fixes) {
-        parts.push({ text: `Not`, lang: "en" }, { text: f.wrong, lang: "de" }, { text: `but`, lang: "en" }, { text: f.right, lang: "de" }, { text: f.why_en, lang: "en" });
-      }
+    if (t.corrections.length) {
+      parts.push({ text: t.corrections.length === 1 ? "One correction." : `${t.corrections.length} corrections.`, lang: "en" });
+      for (const f of t.corrections) parts.push({ text: "Not", lang: "en" }, { text: f.wrong, lang: "de" }, { text: "but", lang: "en" }, { text: f.right, lang: "de" }, { text: f.why_en, lang: "en" });
     } else if (t.praise_en) parts.push({ text: t.praise_en, lang: "en" });
     if (t.explanation_en) parts.push({ text: t.explanation_en, lang: "en" });
-  } else if (t.corrected_sentence) {
-    parts.push({ text: "Besser: " + t.corrected_sentence, lang: "de" });
-  }
-  if (t.native_phrase && t.native_phrase.de) {
-    parts.push(S.speakEnglish ? { text: "Useful phrase:", lang: "en" } : { text: "Nützlicher Ausdruck:", lang: "de" }, { text: t.native_phrase.de, lang: "de" });
-  }
+  } else if (t.corrected_sentence) parts.push({ text: "Besser: " + t.corrected_sentence, lang: "de" });
+  if (t.native_phrase) parts.push(S.speakEnglish ? { text: "Useful phrase:", lang: "en" } : { text: "Nützlicher Ausdruck:", lang: "de" }, { text: t.native_phrase.de, lang: "de" });
   parts.push({ text: t.next_question_de, lang: "de" });
   return speakQueue(parts, rateFactor);
 }
-
 function handleLevel(t) {
-  if (t.level_estimate && LEVELS.includes(t.level_estimate)) {
-    $("estPill").hidden = false; $("estVal").textContent = t.level_estimate;
-  }
-  if (session.mode === "placement") {
-    if (t.placement_done && LEVELS.includes(t.level_estimate)) {
-      S.level = t.level_estimate;
-      const b = $("placementBanner");
-      b.hidden = false;
-      b.innerHTML = `🎉 <b>Your level: ${esc(S.level)}</b>. Saved. Every lesson will now be pitched at ${esc(S.level)}. You can change it any time in Settings.`;
-      updateLevel();
-    }
+  if (session.mode === "placement" && t.placement_done && LEVELS.includes(t.level_estimate)) {
+    S.level = t.level_estimate;
+    const b = $("placementBanner"); b.hidden = false;
+    b.innerHTML = `<b>Your level: ${esc(S.level)}.</b> Saved. Every lesson is now pitched at ${esc(S.level)}. You can change it in Settings.`;
+    updateLevel();
   }
 }
 
-/* ---------------- rendering ---------------- */
-function addMine(text) {
-  const d = document.createElement("div");
-  d.className = "msg me";
-  d.innerHTML = `<div class="who">You</div>${esc(text)}`;
-  $("chat").appendChild(d); scrollChat();
-}
-function addNote(text) {
-  const d = document.createElement("div");
-  d.className = "card phrase"; d.textContent = text;
-  $("chat").appendChild(d); scrollChat();
-}
-function addTyping() {
-  const d = document.createElement("div");
-  d.className = "msg tutor";
-  d.innerHTML = `<div class="who">Lena</div><span class="typing"><i></i><i></i><i></i></span>`;
-  $("chat").appendChild(d); scrollChat();
-  return d;
-}
-function renderTurn(t, isStart) {
-  const fixes = t.corrections || [];
-  if (!isStart && fixes.length) {
-    const c = document.createElement("div");
-    c.className = "card fix";
-    c.innerHTML = `<h4>✏️ Corrections</h4>` + fixes.map((f) => `
-      <div class="fixrow"><span class="strike">${esc(f.wrong)}</span> → <span class="right">${esc(f.right)}</span>
-      <span class="tag">${esc(f.category)}</span><span class="tag">${esc(f.rule_en)}</span><br>${esc(f.why_en)}</div>`).join("")
-      + (t.corrected_sentence ? `<div class="fixrow"><b>Say it like a native:</b> ${esc(t.corrected_sentence)}</div>` : "");
-    $("chat").appendChild(c);
-  } else if (!isStart) {
-    const c = document.createElement("div");
-    c.className = "card good";
-    c.innerHTML = `<h4>✅ Perfect</h4>${esc(t.praise_en || "No mistakes. Well done!")}`;
-    $("chat").appendChild(c);
-  }
-  if (t.explanation_en) {
-    const c = document.createElement("div");
-    c.className = "card phrase"; c.innerHTML = `<h4>💡 Note</h4>${esc(t.explanation_en)}`;
-    $("chat").appendChild(c);
-  }
-  if (t.native_phrase && t.native_phrase.de) {
-    const p = t.native_phrase;
-    const c = document.createElement("div");
-    c.className = "card phrase";
-    c.innerHTML = `<h4>🗣️ Native phrase</h4><b>${esc(p.de)}</b> – ${esc(p.en)}<br><i>${esc(p.example_de)}</i>`;
-    $("chat").appendChild(c);
-  }
-  const m = document.createElement("div");
-  m.className = "msg tutor";
-  m.innerHTML = `<div class="who">Lena</div>${esc(t.reply_de)}<div class="q">${esc(t.next_question_de)}</div>
-    <div class="tools"><button data-act="again">🔁</button><button data-act="slow">🐢</button></div>`;
-  m.querySelector('[data-act="again"]').onclick = () => speakTurn(t);
-  m.querySelector('[data-act="slow"]').onclick = () => speakTurn(t, 0.75);
-  $("chat").appendChild(m);
-  scrollChat();
-}
+/* rendering */
 function scrollChat() { const c = $("chat"); c.scrollTop = c.scrollHeight; }
+function addMine(text) { const d = document.createElement("div"); d.className = "msg me"; d.innerHTML = `<div class="who">You</div>${esc(text)}`; $("chat").appendChild(d); scrollChat(); }
+function addCard(kind, title, html) { const d = document.createElement("div"); d.className = "card " + kind; d.innerHTML = `<h4>${esc(title)}</h4>${html}`; $("chat").appendChild(d); scrollChat(); }
+function addTyping() { const d = document.createElement("div"); d.className = "msg tutor"; d.innerHTML = `<div class="who">Lena</div><span class="typing"><i></i><i></i><i></i></span>`; $("chat").appendChild(d); scrollChat(); return d; }
+function renderTurn(t, isStart) {
+  const fixes = t.corrections;
+  if (!isStart && fixes.length) {
+    addCard("fix", fixes.length === 1 ? "1 correction" : `${fixes.length} corrections`, fixes.map((f) => `<div class="fixrow"><span class="strike">${esc(f.wrong)}</span> → <span class="right">${esc(f.right)}</span><span class="tag">${esc(f.rule_en)}</span><br>${esc(f.why_en)}</div>`).join("")
+      + (t.corrected_sentence ? `<div class="fixrow">Say it like a native: <span class="say-it">${esc(t.corrected_sentence)}</span></div>` : ""));
+  } else if (!isStart) addCard("good", "Perfect", esc(t.praise_en || "No mistakes. Well done!"));
+  if (t.explanation_en) addCard("note", "Note", esc(t.explanation_en));
+  if (t.native_phrase) { const p = t.native_phrase; addCard("note", "Native phrase", `<b>${esc(p.de)}</b> – ${esc(p.en)}<br><i>${esc(p.example_de)}</i>`); }
+  const m = document.createElement("div"); m.className = "msg tutor";
+  m.innerHTML = `<div class="who">Lena</div><div class="say">${esc(t.reply_de)}</div><div class="q">${esc(t.next_question_de)}</div><div class="tools"><button data-a="1">Hear again</button><button data-a="2">Slower</button></div>`;
+  m.querySelector('[data-a="1"]').onclick = () => speakTurn(t);
+  m.querySelector('[data-a="2"]').onclick = () => speakTurn(t, 0.75);
+  $("chat").appendChild(m); scrollChat();
+}
 function setControls(on) {
   const active = on && !!session.mode;
-  $("micBtn").disabled = !active; $("sendBtn").disabled = !active; $("input").disabled = !active;
-  $("repeatBtn").disabled = !session.lastSpoken; $("slowBtn").disabled = !session.lastSpoken;
+  ["micBtn", "sendBtn", "input"].forEach((id) => { $(id).disabled = !active; });
+  $("repeatBtn").disabled = $("slowBtn").disabled = !session.lastSpoken;
 }
 
-/* ---------------- mistakes & phrases ---------------- */
+/* mistakes & phrases */
 function recordMistakes(fixes, said) {
   const now = new Date().toISOString();
   for (const f of fixes) {
-    if (!f.wrong || !f.right) continue;
     const key = norm(f.rule_en) + "|" + norm(f.right);
-    let m = S.mistakes.find((x) => x.key === key);
-    if (m) { m.count++; m.lastSeen = now; m.wrong = f.wrong; m.why_en = f.why_en; m.mastered = false; m.said = said; }
+    const m = S.mistakes.find((x) => x.key === key);
+    if (m) Object.assign(m, { count: m.count + 1, lastSeen: now, wrong: f.wrong, why_en: f.why_en, mastered: false, said });
     else S.mistakes.push({ key, wrong: f.wrong, right: f.right, why_en: f.why_en, rule_en: f.rule_en, category: f.category, count: 1, firstSeen: now, lastSeen: now, mastered: false, said });
   }
 }
 function topMistakes(n) {
-  // Group by rule so the tutor sees patterns, most frequent first.
   const byRule = new Map();
   for (const m of S.mistakes.filter((x) => !x.mastered)) {
-    const k = norm(m.rule_en);
-    const g = byRule.get(k);
+    const k = norm(m.rule_en), g = byRule.get(k);
     if (!g) byRule.set(k, { ...m });
     else { g.count += m.count; if (m.lastSeen > g.lastSeen) Object.assign(g, { wrong: m.wrong, right: m.right, lastSeen: m.lastSeen }); }
   }
   return [...byRule.values()].sort((a, b) => b.count - a.count || b.lastSeen.localeCompare(a.lastSeen)).slice(0, n);
 }
-function savePhrase(p) {
-  if (S.phrases.some((x) => norm(x.de) === norm(p.de))) return;
-  S.phrases.push({ de: p.de, en: p.en, example_de: p.example_de, added: new Date().toISOString() });
-}
+function savePhrase(p) { if (!S.phrases.some((x) => norm(x.de) === norm(p.de))) S.phrases.push({ de: p.de, en: p.en, example_de: p.example_de, added: new Date().toISOString() }); }
 function renderMistakes() {
+  const open = S.mistakes.filter((m) => !m.mastered).length;
+  $("stats").innerHTML = `<div><b>${S.turns}</b><span>answers given</span></div><div><b>${open}</b><span>mistakes to practise</span></div><div><b>${S.mistakes.length - open}</b><span>mastered</span></div>`;
   const list = [...S.mistakes].sort((a, b) => (a.mastered - b.mastered) || b.count - a.count);
   if (!list.length) { $("mistakeList").innerHTML = `<div class="empty">No mistakes saved yet. They appear here automatically as you practise.</div>`; return; }
-  $("mistakeList").innerHTML = `<table><thead><tr><th>×</th><th>Mistake</th><th>Why</th><th>✓</th></tr></thead><tbody>` +
-    list.map((m, i) => `<tr style="${m.mastered ? "opacity:.45" : ""}">
-      <td class="count">${m.count}</td>
-      <td><span class="strike">${esc(m.wrong)}</span><br><span class="right">${esc(m.right)}</span><br><span class="tag">${esc(m.rule_en)}</span></td>
-      <td>${esc(m.why_en)}</td>
-      <td><input type="checkbox" data-key="${esc(m.key)}" ${m.mastered ? "checked" : ""} title="Mastered"></td></tr>`).join("") + `</tbody></table>`;
+  $("mistakeList").innerHTML = `<table><thead><tr><th>Times</th><th>Mistake</th><th>Why</th><th>Mastered</th></tr></thead><tbody>` +
+    list.map((m) => `<tr style="${m.mastered ? "opacity:.45" : ""}"><td class="n">${m.count}</td>
+      <td><span class="strike">${esc(m.wrong)}</span><br><span class="right">${esc(m.right)}</span><br><span class="tag" style="margin:4px 0 0">${esc(m.rule_en)}</span></td>
+      <td>${esc(m.why_en)}</td><td><label class="check"><input type="checkbox" data-key="${esc(m.key)}" ${m.mastered ? "checked" : ""} aria-label="Mastered"></label></td></tr>`).join("") + `</tbody></table>`;
   $("mistakeList").querySelectorAll("input[type=checkbox]").forEach((cb) => cb.onchange = () => {
-    const m = S.mistakes.find((x) => x.key === cb.dataset.key); m.mastered = cb.checked; save(); updateCounts(); renderMistakes();
+    S.mistakes.find((x) => x.key === cb.dataset.key).mastered = cb.checked; save(); updateCounts(); renderMistakes();
   });
 }
 function renderPhrases() {
-  if (!S.phrases.length) { $("phraseList").innerHTML = `<div class="empty">No phrases yet. Try the "Everyday native phrases" lesson. Phrases from every lesson are collected here.</div>`; return; }
+  if (!S.phrases.length) { $("phraseList").innerHTML = `<div class="empty">No phrases yet. Try the "Native phrases" lesson. Phrases from every lesson are collected here.</div>`; return; }
   $("phraseList").innerHTML = `<table><thead><tr><th>Phrase</th><th>Meaning</th><th>Example</th><th></th></tr></thead><tbody>` +
-    [...S.phrases].reverse().map((p, i) => `<tr><td><b>${esc(p.de)}</b></td><td>${esc(p.en)}</td><td><i>${esc(p.example_de)}</i></td>
-      <td><button data-i="${S.phrases.length - 1 - i}" title="Listen">🔊</button></td></tr>`).join("") + `</tbody></table>`;
-  $("phraseList").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => {
-    const p = S.phrases[+b.dataset.i]; speakQueue([{ text: p.de, lang: "de" }, { text: p.example_de, lang: "de" }]);
-  });
+    S.phrases.map((p, i) => [p, i]).reverse().map(([p, i]) => `<tr><td><b>${esc(p.de)}</b></td><td>${esc(p.en)}</td><td><i>${esc(p.example_de)}</i></td><td><button data-i="${i}">Hear</button></td></tr>`).join("") + `</tbody></table>`;
+  $("phraseList").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const p = S.phrases[+b.dataset.i]; speakQueue([{ text: p.de, lang: "de" }, { text: p.example_de, lang: "de" }]); });
 }
-function updateCounts() {
-  const open = S.mistakes.filter((m) => !m.mastered).length;
-  $("mistakeCount").textContent = open ? `(${open})` : "";
-}
+function updateCounts() { const n = S.mistakes.filter((m) => !m.mastered).length; $("mistakeCount").textContent = n || ""; }
 function updateLevel() {
   $("levelPill").textContent = S.level || "not set";
   $("levelPicker").innerHTML = LEVELS.map((l) => `<button data-l="${l}" class="${S.level === l ? "on" : ""}">${l}</button>`).join("");
-  $("levelPicker").querySelectorAll("button").forEach((b) => b.onclick = () => { S.level = b.dataset.l; updateLevel(); });
+  $("levelPicker").querySelectorAll("button").forEach((b) => b.onclick = () => { S.level = b.dataset.l; save(); updateLevel(); });
 }
 
-/* ---------------- settings ---------------- */
+/* settings */
+function showKeyField() { $("keyField").hidden = $("engine").value !== "claude"; }
 function openSettings() {
-  $("apiKey").value = S.apiKey; $("model").value = S.model;
+  $("engine").value = S.engine; $("apiKey").value = S.apiKey; $("model").value = S.model;
   $("rate").value = S.rate; $("rateVal").textContent = S.rate + "×";
   $("speakEnglish").checked = S.speakEnglish; $("autoSend").checked = S.autoSend;
-  refreshVoices(); updateLevel();
-  $("settingsDlg").showModal();
+  showKeyField(); refreshVoices(); updateLevel(); renderEngine();
+  if (!$("settingsDlg").open) $("settingsDlg").showModal();
 }
+$("engine").onchange = showKeyField;
 $("rate").oninput = () => { $("rateVal").textContent = $("rate").value + "×"; };
 $("saveSettings").onclick = () => {
-  S.apiKey = $("apiKey").value.trim(); S.model = $("model").value; S.rate = +$("rate").value;
-  S.speakEnglish = $("speakEnglish").checked; S.autoSend = $("autoSend").checked;
-  S.deVoice = $("deVoice").value; S.enVoice = $("enVoice").value;
-  save(); updateLevel(); $("settingsDlg").close();
-  setStatus(S.apiKey ? "Settings saved." : "Add your API key to start.", !S.apiKey);
+  Object.assign(S, { engine: $("engine").value, apiKey: $("apiKey").value.trim(), model: $("model").value, rate: +$("rate").value,
+    speakEnglish: $("speakEnglish").checked, autoSend: $("autoSend").checked, deVoice: $("deVoice").value, enVoice: $("enVoice").value });
+  save(); updateLevel(); renderEngine(); $("settingsDlg").close(); setStatus("Settings saved.");
 };
 $("exportBtn").onclick = () => {
   const { apiKey, ...rest } = S;
-  const blob = new Blob([JSON.stringify(rest, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(rest, null, 2)], { type: "application/json" }));
   a.download = "sprechtrainer-progress.json"; a.click(); URL.revokeObjectURL(a.href);
 };
 $("importBtn").onclick = () => $("importFile").click();
@@ -710,22 +693,18 @@ $("importFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const data = JSON.parse(await f.text());
-    if (!Array.isArray(data.mistakes) || !Array.isArray(data.phrases)) throw new Error("This file isn't a Sprechtrainer backup.");
-    S = Object.assign({}, defaults, data, { apiKey: S.apiKey }); save(); updateLevel(); updateCounts();
-    setStatus("Progress imported.");
-  } catch (err) { setStatus("Import failed: " + err.message, true); }
+    if (!Array.isArray(data.mistakes) || !Array.isArray(data.phrases)) throw new Error("this isn't a Sprechtrainer backup");
+    S = Object.assign({}, defaults, data, { apiKey: S.apiKey }); save(); updateLevel(); updateCounts(); setStatus("Progress restored.");
+  } catch (err) { setStatus("Restore failed: " + err.message, true); }
 };
 
-/* ---------------- wiring ---------------- */
-function buildModes() {
-  let html = "", group = "";
-  for (const m of MODES) {
-    if (m.group !== group) { group = m.group; html += `<h2>${esc(group)}</h2>`; }
-    html += `<button class="mode" data-id="${m.id}"><span class="ico">${m.ico}</span><span>${esc(m.title)}<small>${esc(m.sub)}</small></span></button>`;
-  }
-  $("modes").innerHTML = html;
-  $("modes").querySelectorAll(".mode").forEach((b) => b.onclick = () => startMode(b.dataset.id));
-}
+/* wiring */
+let group = "";
+$("modes").innerHTML = MODES.map((m) => {
+  const h = m.group !== group ? `<h2>${esc(m.group)}</h2>` : ""; group = m.group;
+  return h + `<button class="mode" data-id="${m.id}"><span class="ic" aria-hidden="true">${m.ic}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span></button>`;
+}).join("");
+$("modes").querySelectorAll(".mode").forEach((b) => b.onclick = () => startMode(b.dataset.id));
 document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => b.closest("dialog").close());
 $("settingsBtn").onclick = openSettings;
 $("mistakesBtn").onclick = () => { renderMistakes(); $("mistakesDlg").showModal(); };
@@ -739,25 +718,20 @@ $("repeatBtn").onclick = () => session.lastSpoken && speakTurn(session.lastSpoke
 $("slowBtn").onclick = () => session.lastSpoken && speakTurn(session.lastSpoken, 0.75);
 $("stopSpeakBtn").onclick = () => speechSynthesis.cancel();
 $("restartBtn").onclick = () => session.mode && startMode(session.mode);
-function spaceIsShortcut() {
-  const tag = document.activeElement?.tagName;
-  return !(tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || document.querySelector("dialog[open]"));
-}
-document.addEventListener("keydown", (e) => {
-  if (e.code !== "Space" || !spaceIsShortcut()) return;
-  e.preventDefault(); // stop Space from also "clicking" a focused button
-  if (!e.repeat) toggleMic();
-});
+const spaceIsShortcut = () => { const t = document.activeElement?.tagName; return !(t === "TEXTAREA" || t === "INPUT" || t === "SELECT" || document.querySelector("dialog[open]")); };
+document.addEventListener("keydown", (e) => { if (e.code !== "Space" || !spaceIsShortcut()) return; e.preventDefault(); if (!e.repeat) toggleMic(); });
 document.addEventListener("keyup", (e) => { if (e.code === "Space" && spaceIsShortcut()) e.preventDefault(); });
 
-buildModes();
-initRecognition();
-refreshVoices();
-speechSynthesis.onvoiceschanged = refreshVoices;
-updateLevel(); updateCounts();
-if (!SR) setStatus("Voice input needs Google Chrome. You can still type.", true);
-else if (!S.apiKey) setStatus("First, open ⚙️ Settings and paste your Anthropic API key.");
+initRecognition(); refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices;
+updateLevel(); updateCounts(); renderEngine();
+checkLocal().then(() => {
+  renderEngine();
+  if (!SR) setStatus("Voice input needs Google Chrome or Microsoft Edge. You can still type.", true);
+  else if (!engineReady()) setStatus("Open Settings to choose how Lena runs on this device.", true);
+  else setStatus("Pick a lesson to start. New here? Start with Find my level.");
+});
 window.__sprech = { get state() { return S; }, get session() { return session; } };
+}
 </script>
 </body>
 </html>
