@@ -508,31 +508,35 @@ function parseJsonLoose(text) {
   if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
   throw new Error("The free online AI sent an answer I couldn't read. Please send your message again.");
 }
+function onlinePrompt(userText, keep) {
+  const mode = MODES.find((m) => m.id === session.mode);
+  const top = topMistakes(5).map((m) => m.rule_en).join("; ") || "none";
+  const hist = transcript().split("\n").slice(-keep).join("\n") || "(none)";
+  return `You are Lena, a friendly native German teacher from Berlin in a spoken-German practice app. Learner level: ${S.level || "unknown, estimate it"}. Lesson: ${mode ? mode.brief : ""}
+Speak natural everyday German matched to the level, du unless the scene needs Sie. Check the learner's last message for real grammar, word, case, gender, verb and word-order mistakes (ignore capitals and punctuation; it is speech-to-text) and explain each in simple English. If it is "[START]", greet them in role and ask the first question with no corrections. Learner's frequent mistakes: ${top}.
+Conversation so far:
+${hist}
+Learner's new message: ${userText}
+Reply with ONLY one JSON object, no other text: {"reply_de":"1-3 short German sentences","corrections":[{"wrong":"","right":"","why_en":"","rule_en":"short rule name","category":"grammar|word choice|word order|gender|case|verb form|spelling/misheard|naturalness|other"}],"corrected_sentence":"","praise_en":"","explanation_en":"","native_phrase":{"de":"","en":"","example_de":""},"next_question_de":"one German question","level_estimate":"A1|A2|B1|B2|C1|C2","placement_done":false}`;
+}
 async function askOnline(userText) {
-  const sys = systemPrompt() + "\n\nOUTPUT FORMAT: answer with ONE JSON object only (no markdown, no extra text) that matches this JSON schema:\n" + JSON.stringify(SCHEMA);
-  let keep = 12;
+  let keep = 8;
   for (let attempt = 0; attempt < 4; attempt++) {
     const gap = onlineLast + ONLINE_GAP - Date.now();
     if (gap > 0) await waitOnline(gap);
     onlineLast = Date.now();
-    const messages = [{ role: "system", content: sys }, ...session.history.slice(-keep), { role: "user", content: userText }];
     let res;
-    try {
-      res = await fetch("https://text.pollinations.ai/", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages }) });
-    } catch (e) { console.error(e); throw new Error("Couldn't reach the free online AI. Check your internet connection and try again."); }
+    try { res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(onlinePrompt(userText, keep))); }
+    catch (e) { console.error(e); if (keep > 2) { keep = 2; continue; } throw new Error("Couldn't reach the free online AI. Check your internet connection and try again."); }
     if (res.status === 402 || res.status === 429) {
       const wait = Math.max(5, +res.headers.get("retry-after") || 45);
       if (/day|daily/i.test(await res.text().catch(() => ""))) throw new Error("The free online AI's daily limit (about 100 answers) is used up. It resets at 4 AM Dubai time (midnight UTC). For unlimited lessons, add a Claude key in Settings.");
       onlineLast = Date.now() + wait * 1000 - ONLINE_GAP; continue;
     }
-    if (res.status === 413) { keep = Math.max(0, keep - 6); continue; }
-    if (res.status === 422) continue;
+    if (res.status === 413 || res.status === 414) { keep = Math.max(0, keep - 4); continue; }
     const raw = await res.text();
-    if (!res.ok) { console.error(res.status, raw); throw new Error(res.status === 400 ? "The free online AI refused this message. Try saying it a little differently. (" + raw.slice(0, 160) + ")" : `The free online AI had a problem (error ${res.status}). Please try again in a minute.`); }
-    let content = raw;
-    try { content = JSON.parse(raw)?.choices?.[0]?.message?.content ?? raw; } catch {}
-    return parseJsonLoose(content);
+    if (!res.ok) { console.error(res.status, raw); throw new Error(`The free online AI had a problem (error ${res.status}). Please try again in a minute.`); }
+    try { return parseJsonLoose(raw); } catch (e) { if (attempt < 1) continue; throw e; }
   }
   throw new Error("The free online AI is busy right now. Please try again in a minute.");
 }
