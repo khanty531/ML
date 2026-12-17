@@ -529,7 +529,7 @@ async function askOnline(userText) {
     if (res.status === 413) { keep = Math.max(0, keep - 6); continue; }
     if (res.status === 422) continue;
     const raw = await res.text();
-    if (!res.ok) { console.error(res.status, raw); throw new Error(res.status === 400 ? "The free online AI refused this message. Try saying it a little differently." : `The free online AI had a problem (error ${res.status}). Please try again in a minute.`); }
+    if (!res.ok) { console.error(res.status, raw); throw new Error(res.status === 400 ? "The free online AI refused this message. Try saying it a little differently. (" + raw.slice(0, 160) + ")" : `The free online AI had a problem (error ${res.status}). Please try again in a minute.`); }
     let content = raw;
     try { content = JSON.parse(raw)?.choices?.[0]?.message?.content ?? raw; } catch {}
     return parseJsonLoose(content);
