@@ -25,7 +25,6 @@ Open **https://khanty531.github.io/ML/** in Google Chrome. No sign-in and no API
   so it costs nothing and your answers stay on your machine. It needs Chrome 148 or newer on Windows 10/11,
   macOS 13+, Linux or a Chromebook Plus, about 22 GB of free disk space, and either a GPU with more than
   4 GB of memory or 16 GB of RAM. It does not work on phones yet.
-- **Free online AI (automatic fallback):** on phones and computers that can't run the built-in AI, Lena uses Pollinations.ai's free text API. No key, but only one answer every 45 seconds and about 100 a day, and your messages go to Pollinations.ai.
 - **Claude (optional): best corrections.** In Settings, choose Claude and paste an Anthropic API key
   (console.anthropic.com → API Keys). The key is stored only in this browser and sent only to api.anthropic.com.
   Each turn is one API call (roughly 2–3k input tokens); Haiku is the cheapest model.

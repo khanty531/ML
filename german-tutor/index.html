@@ -208,7 +208,7 @@ td.n { font-weight: 700; color: var(--red-deep); font-size: 18px; }
     <div class="field">
       <label for="engine">Lena's brain</label>
       <select id="engine">
-        <option value="local">Free: Chrome's built-in AI, or a free online AI on other devices</option>
+        <option value="local">Free: Chrome's built-in AI, runs on this computer</option>
         <option value="claude">Claude: best corrections, needs your Anthropic API key</option>
       </select>
       <div class="hint" id="engineHint"></div>
@@ -423,7 +423,7 @@ async function checkLocal() {
   try { localState = await LanguageModel.availability(LOCAL_OPTS); } catch (e) { console.error(e); localState = "unavailable"; }
 }
 const localUsable = () => ["available", "downloadable", "downloading"].includes(localState);
-const engineReady = () => (S.engine === "claude" ? !!S.apiKey : true);
+const engineReady = () => (S.engine === "claude" ? !!S.apiKey : localUsable());
 function renderEngine() {
   let cls, label, box;
   if (S.engine === "claude") {
@@ -439,13 +439,13 @@ function renderEngine() {
   } else if (localState === "checking") {
     cls = "busy"; label = "Checking AI…"; box = "Checking which AI this browser can use…";
   } else {
-    cls = "ready"; label = "Free online AI";
-    box = "<b>Ready, and free</b>This device can't run Chrome's built-in AI, so Lena uses a free online AI (Pollinations.ai) instead. No account and no key. It allows one answer every 45 seconds and about 100 a day, so Lena may pause briefly before answering. Your messages are sent to Pollinations.ai. For faster answers and the best corrections, add a Claude key in Settings.";
+    cls = "bad"; label = "Free AI not available";
+    box = "<b>This device can't run the free AI</b>The free version needs Chrome 148 or newer on a Windows, Mac or Linux computer with 16 GB of memory (or a graphics card with more than 4 GB) and 22 GB of free disk space. On phones and smaller computers, open Settings and choose Claude with your own API key.";
   }
   $("engineChip").className = "chip " + cls; $("engineText").textContent = label; $("engineBox").innerHTML = box;
   $("engineHint").textContent = { available: "Chrome's built-in AI is ready on this computer.", downloadable: "Chrome will download its built-in AI the first time you start a lesson.",
-    downloading: "Chrome is downloading its built-in AI.", unsupported: "This browser has no built-in AI, so Lena uses a free online AI (one answer every 45 seconds).",
-    unavailable: "This computer can't run Chrome's built-in AI, so Lena uses a free online AI (one answer every 45 seconds)." }[localState] || "";
+    downloading: "Chrome is downloading its built-in AI.", unsupported: "This browser has no built-in AI. You need Chrome 148 or newer on a desktop computer.",
+    unavailable: "This computer doesn't meet Chrome's requirements for the built-in AI (16 GB memory or a 4 GB+ graphics card, and 22 GB free disk)." }[localState] || "";
 }
 
 function systemPrompt() {
@@ -493,53 +493,6 @@ async function askLocal(userText) {
     return JSON.parse(await lm.prompt(prompt, { responseConstraint: SCHEMA }));
   } finally { lm.destroy(); }
 }
-const ONLINE_GAP = window.__onlineGap || 46000;
-let onlineLast = 0;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function waitOnline(ms) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) { setStatus(`Free online AI: Lena answers in ${Math.ceil((end - Date.now()) / 1000)} s…`); await sleep(500); }
-  setStatus("Lena is thinking…");
-}
-function parseJsonLoose(text) {
-  const t = String(text || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
-  try { return JSON.parse(t); } catch {}
-  const a = t.indexOf("{"), b = t.lastIndexOf("}");
-  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
-  throw new Error("The free online AI sent an answer I couldn't read. Please send your message again.");
-}
-function onlinePrompt(userText, keep) {
-  const mode = MODES.find((m) => m.id === session.mode);
-  const top = topMistakes(5).map((m) => m.rule_en).join("; ") || "none";
-  const hist = transcript().split("\n").slice(-keep).join("\n") || "(none)";
-  return `You are Lena, a friendly native German teacher from Berlin in a spoken-German practice app. Learner level: ${S.level || "unknown, estimate it"}. Lesson: ${mode ? mode.brief : ""}
-Speak natural everyday German matched to the level, du unless the scene needs Sie. Check the learner's last message for real grammar, word, case, gender, verb and word-order mistakes (ignore capitals and punctuation; it is speech-to-text) and explain each in simple English. If it is "[START]", greet them in role and ask the first question with no corrections. Learner's frequent mistakes: ${top}.
-Conversation so far:
-${hist}
-Learner's new message: ${userText}
-Reply with ONLY one JSON object, no other text: {"reply_de":"1-3 short German sentences","corrections":[{"wrong":"","right":"","why_en":"","rule_en":"short rule name","category":"grammar|word choice|word order|gender|case|verb form|spelling/misheard|naturalness|other"}],"corrected_sentence":"","praise_en":"","explanation_en":"","native_phrase":{"de":"","en":"","example_de":""},"next_question_de":"one German question","level_estimate":"A1|A2|B1|B2|C1|C2","placement_done":false}`;
-}
-async function askOnline(userText) {
-  let keep = 8;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const gap = onlineLast + ONLINE_GAP - Date.now();
-    if (gap > 0) await waitOnline(gap);
-    onlineLast = Date.now();
-    let res;
-    try { res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(onlinePrompt(userText, keep))); }
-    catch (e) { console.error(e); if (keep > 2) { keep = 2; continue; } throw new Error("Couldn't reach the free online AI. Check your internet connection and try again."); }
-    if (res.status === 402 || res.status === 429) {
-      const wait = Math.max(5, +res.headers.get("retry-after") || 45);
-      if (/day|daily/i.test(await res.text().catch(() => ""))) throw new Error("The free online AI's daily limit (about 100 answers) is used up. It resets at 4 AM Dubai time (midnight UTC). For unlimited lessons, add a Claude key in Settings.");
-      onlineLast = Date.now() + wait * 1000 - ONLINE_GAP; continue;
-    }
-    if (res.status === 413 || res.status === 414) { keep = Math.max(0, keep - 4); continue; }
-    const raw = await res.text();
-    if (!res.ok) { console.error(res.status, raw); throw new Error(`The free online AI had a problem (error ${res.status}). Please try again in a minute.`); }
-    try { return parseJsonLoose(raw); } catch (e) { if (attempt < 1) continue; throw e; }
-  }
-  throw new Error("The free online AI is busy right now. Please try again in a minute.");
-}
 async function askClaude(userText) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -564,11 +517,9 @@ async function ask(userText) {
     if (!S.apiKey) { openSettings(); throw new Error("Add your Anthropic API key in Settings, or switch to the free built-in AI."); }
     t = await askClaude(userText);
   } else {
-    if (!localUsable()) t = await askOnline(userText);
-    else {
-      t = await askLocal(userText);
-      if (localState !== "available") { localState = "available"; renderEngine(); }
-    }
+    if (!localUsable()) { openSettings(); throw new Error("This device can't run the free built-in AI. In Settings, choose Claude and add an API key."); }
+    t = await askLocal(userText);
+    if (localState !== "available") { localState = "available"; renderEngine(); }
   }
   if (!t || typeof t.reply_de !== "string" || typeof t.next_question_de !== "string") throw new Error("The AI's answer came back in the wrong shape. Please try again.");
   t.corrections = (Array.isArray(t.corrections) ? t.corrections : []).filter((f) => f && f.wrong && f.right && norm(f.wrong) !== norm(f.right));
